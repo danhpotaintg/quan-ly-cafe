@@ -22,6 +22,10 @@ public class Product {
     private String name;
     @Column(name = "base_price", nullable = false)
     private BigDecimal basePrice;
+    @Column(columnDefinition = "TEXT")
+    private String description;
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
     @Column(name = "is_available", nullable = false)
     private Boolean isAvailable = true;
 

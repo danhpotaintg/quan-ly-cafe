@@ -79,6 +79,8 @@ CREATE TABLE tblProduct (
     code VARCHAR(30) NOT NULL UNIQUE,
     name VARCHAR(150) NOT NULL,
     base_price DECIMAL(12,2) NOT NULL,
+    description TEXT,
+    image_url VARCHAR(500),
     is_available TINYINT(1) NOT NULL DEFAULT 1,
     CONSTRAINT fk_product_category FOREIGN KEY (category_id) REFERENCES tblCategory(id)
 );

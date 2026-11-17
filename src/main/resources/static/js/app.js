@@ -8,7 +8,7 @@ let lastQrOrderId = null;
 
 let customizingProduct = null;
 let selectedSizeObj = null;
-let managerCache = { products: [], ingredients: [] };
+let managerCache = { products: [], ingredients: [], categories: [] };
 let inventoryCache = { ingredients: [] };
 
 const fmtMoney = (n) => new Intl.NumberFormat('vi-VN').format(n || 0) + ' đ';
@@ -535,22 +535,257 @@ async function submitImportReceipt() {
 }
 
 // ==========================================
-// 5. MANAGER (RECIPES & REPORT)
+// 5. MANAGER (PRODUCTS, RECIPES & REPORT - UC18, UC19)
 // ==========================================
 async function loadManagerDashboard() {
     try {
         const data = await authFetch('/api/manager/dashboard?branchId=' + (currentUser.branchId || 1));
-        managerCache.products = data.products;
-        managerCache.ingredients = data.ingredients;
+        managerCache.products = data.products || [];
+        managerCache.ingredients = data.ingredients || [];
+        managerCache.categories = data.categories || [];
 
         document.getElementById('mgrRevenue').innerText = fmtMoney(data.totalRevenue);
         document.getElementById('mgrValidOrders').innerText = data.validOrders;
         document.getElementById('mgrCancelOrders').innerText = data.cancelledOrders;
 
+        // Render bảng danh sách thực đơn món (UC18 / SCR-11)
+        renderManagerProductTable();
+
+        // Render dropdown chọn món cho phần công thức (UC19)
         const prodSel = document.getElementById('recProductSelect');
-        prodSel.innerHTML = data.products.map(p => `<option value="${p.id}">${p.name} (${p.code})</option>`).join('');
-        populateRecipeSizes();
+        if (prodSel) {
+            const currentSelected = prodSel.value;
+            prodSel.innerHTML = managerCache.products.map(p =>
+                `<option value="${p.id}">${p.name} (${p.code})</option>`
+            ).join('');
+            if (currentSelected && managerCache.products.some(p => p.id === Number(currentSelected))) {
+                prodSel.value = currentSelected;
+            }
+            populateRecipeSizes();
+        }
     } catch (e) { alert(e.message); }
+}
+
+function renderManagerProductTable() {
+    const pTable = document.getElementById('mgrProductTableBody');
+    if (!pTable) return;
+    if (managerCache.products.length === 0) {
+        pTable.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-3">Chưa có món ăn nào trong thực đơn</td></tr>`;
+        return;
+    }
+
+    pTable.innerHTML = managerCache.products.map(p => {
+        const sizesHtml = (p.listSizes || []).map(s =>
+            `<span class="badge bg-light text-dark border me-1">${s.sizeName} (+${fmtMoney(s.priceAdjustment)})</span>`
+        ).join('');
+
+        const statusBadge = p.isAvailable
+            ? `<span class="badge bg-success"><i class="bi bi-check-circle"></i> Đang bán</span>`
+            : `<span class="badge bg-secondary"><i class="bi bi-lock-fill"></i> Tạm khóa</span>`;
+
+        const toggleBtnClass = p.isAvailable ? 'btn-outline-warning' : 'btn-outline-success';
+        const toggleBtnText = p.isAvailable ? '<i class="bi bi-lock"></i> Khóa bán' : '<i class="bi bi-unlock"></i> Mở bán';
+
+        return `<tr>
+            <td><span class="badge bg-dark">${p.code}</span></td>
+            <td>
+                <div class="fw-bold">${p.name}</div>
+                ${p.description ? `<div class="small text-muted text-truncate" style="max-width: 200px;">${p.description}</div>` : ''}
+            </td>
+            <td><span class="badge bg-info text-dark">${p.category ? p.category.name : ''}</span></td>
+            <td class="fw-semibold text-primary">${fmtMoney(p.basePrice)}</td>
+            <td>${sizesHtml || '<span class="text-muted small">Chưa có size</span>'}</td>
+            <td>${statusBadge}</td>
+            <td class="text-center">
+                <button class="btn btn-xs btn-outline-primary py-0 me-1" title="Cấu hình công thức pha chế" onclick="focusRecipeForProduct(${p.id})">
+                    <i class="bi bi-diagram-3"></i> Công thức
+                </button>
+                <button class="btn btn-xs ${toggleBtnClass} py-0" onclick="toggleProductStatus(${p.id})">
+                    ${toggleBtnText}
+                </button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function openCreateProductModal() {
+    const form = document.getElementById('createProductForm');
+    if (form) form.reset();
+
+    const catSelect = document.getElementById('newProdCategory');
+    if (catSelect) {
+        catSelect.innerHTML = (managerCache.categories || []).map(c =>
+            `<option value="${c.id}">${c.name}</option>`
+        ).join('');
+    }
+
+    const codeInput = document.getElementById('newProdCode');
+    if (codeInput) {
+        codeInput.dataset.userEdited = 'false';
+        codeInput.value = '';
+    }
+
+    document.getElementById('newProdAvailable').checked = true;
+    document.getElementById('sizeCheckS').checked = true;
+    document.getElementById('sizeCheckM').checked = true;
+    document.getElementById('sizeCheckL').checked = true;
+    document.getElementById('sizeAdjS').value = '0';
+    document.getElementById('sizeAdjM').value = '6000';
+    document.getElementById('sizeAdjL').value = '10000';
+
+    autoGenProductCode();
+    new bootstrap.Modal(document.getElementById('createProductModal')).show();
+}
+
+function onProductCodeInput(input) {
+    if (input.value.trim() === '') {
+        input.dataset.userEdited = 'false';
+        autoGenProductCode();
+    } else {
+        input.dataset.userEdited = 'true';
+    }
+}
+
+function removeVietnameseTones(str) {
+    if (!str) return '';
+    return str.normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D');
+}
+
+function autoGenProductCode() {
+    const codeInput = document.getElementById('newProdCode');
+    if (!codeInput) return;
+    if (codeInput.dataset.userEdited === 'true' && codeInput.value.trim() !== '') {
+        return;
+    }
+
+    const catId = Number(document.getElementById('newProdCategory')?.value);
+    const cat = (managerCache.categories || []).find(c => c.id === catId);
+    const prodName = document.getElementById('newProdName')?.value.trim() || '';
+
+    let prefix = 'SP';
+    if (cat && cat.name) {
+        const catNorm = removeVietnameseTones(cat.name).toLowerCase();
+        if (catNorm.includes('ca phe') || catNorm.includes('cafe') || catNorm.includes('coffee')) {
+            prefix = 'CF';
+        } else if (catNorm.includes('tra') || catNorm.includes('tea')) {
+            prefix = 'TR';
+        } else if (catNorm.includes('da xay') || catNorm.includes('sinh to') || catNorm.includes('smoothie')) {
+            prefix = 'DX';
+        } else if (catNorm.includes('banh') || catNorm.includes('cake')) {
+            prefix = 'BM';
+        } else if (catNorm.includes('nuoc ep') || catNorm.includes('juice')) {
+            prefix = 'NE';
+        } else {
+            const words = catNorm.trim().split(/\s+/);
+            if (words.length >= 2) {
+                prefix = (words[0][0] + words[1][0]).toUpperCase();
+            } else if (words.length === 1 && words[0].length >= 2) {
+                prefix = words[0].substring(0, 2).toUpperCase();
+            }
+        }
+    }
+
+    let cleanName = removeVietnameseTones(prodName).toUpperCase();
+    if (prefix === 'CF' && cleanName.startsWith('CA PHE ')) cleanName = cleanName.substring(7).trim();
+    else if (prefix === 'TR' && cleanName.startsWith('TRA ')) cleanName = cleanName.substring(4).trim();
+    else if (prefix === 'DX' && cleanName.startsWith('DA XAY ')) cleanName = cleanName.substring(7).trim();
+
+    cleanName = cleanName.replace(/[^A-Z0-9]/g, '');
+    if (cleanName.length > 20) cleanName = cleanName.substring(0, 20);
+
+    codeInput.value = cleanName ? `${prefix}-${cleanName}` : `${prefix}-`;
+}
+
+async function submitCreateProduct() {
+    const categoryId = Number(document.getElementById('newProdCategory').value);
+    const name = document.getElementById('newProdName').value.trim();
+    const code = document.getElementById('newProdCode').value.trim();
+    const basePrice = Number(document.getElementById('newProdPrice').value);
+    const description = document.getElementById('newProdDesc').value.trim();
+    const imageUrl = document.getElementById('newProdImage').value.trim();
+    const isAvailable = document.getElementById('newProdAvailable').checked;
+
+    if (!name) {
+        alert('Vui lòng nhập tên món!');
+        return;
+    }
+    if (isNaN(basePrice) || basePrice < 0) {
+        alert('Giá bán cơ bản phải >= 0!');
+        return;
+    }
+    if (!categoryId) {
+        alert('Vui lòng chọn danh mục món!');
+        return;
+    }
+
+    // Kích cỡ (Size - Phương án A)
+    const sizes = [];
+    if (document.getElementById('sizeCheckS').checked) {
+        sizes.push({ sizeName: 'S', priceAdjustment: Number(document.getElementById('sizeAdjS').value || 0) });
+    }
+    if (document.getElementById('sizeCheckM').checked) {
+        sizes.push({ sizeName: 'M', priceAdjustment: Number(document.getElementById('sizeAdjM').value || 6000) });
+    }
+    if (document.getElementById('sizeCheckL').checked) {
+        sizes.push({ sizeName: 'L', priceAdjustment: Number(document.getElementById('sizeAdjL').value || 10000) });
+    }
+
+    if (sizes.length === 0) {
+        alert('Vui lòng chọn ít nhất 1 kích cỡ cho món ăn!');
+        return;
+    }
+
+    const payload = {
+        code: code || null,
+        name,
+        categoryId,
+        basePrice,
+        description: description || null,
+        imageUrl: imageUrl || null,
+        isAvailable,
+        sizes
+    };
+
+    try {
+        const res = await authFetch('/api/manager/products', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+        alert(`Tạo món "${res.name}" (Mã: ${res.code}) thành công!`);
+        const modalEl = document.getElementById('createProductModal');
+        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+        if (modalInstance) modalInstance.hide();
+
+        await loadManagerDashboard();
+
+        // Chuyển tới thiết lập công thức cho món vừa tạo ngay bên dưới
+        focusRecipeForProduct(res.id);
+    } catch (e) {
+        alert(e.message || 'Lỗi khi tạo món!');
+    }
+}
+
+async function toggleProductStatus(id) {
+    try {
+        await authFetch(`/api/manager/products/${id}/toggle-status`, {
+            method: 'PATCH'
+        });
+        await loadManagerDashboard();
+    } catch (e) {
+        alert(e.message);
+    }
+}
+
+function focusRecipeForProduct(id) {
+    const prodSel = document.getElementById('recProductSelect');
+    if (prodSel) {
+        prodSel.value = id;
+        populateRecipeSizes();
+        const section = document.getElementById('recipeSection');
+        if (section) section.scrollIntoView({ behavior: 'smooth' });
+    }
 }
 
 function populateRecipeSizes() {
@@ -558,7 +793,7 @@ function populateRecipeSizes() {
     const prod = managerCache.products.find(p => p.id === prodId);
     if (!prod) return;
     const sizeSel = document.getElementById('recSizeSelect');
-    sizeSel.innerHTML = prod.listSizes.map(s => `<option value="${s.id}">Size ${s.sizeName}</option>`).join('');
+    sizeSel.innerHTML = (prod.listSizes || []).map(s => `<option value="${s.id}">Size ${s.sizeName}</option>`).join('');
     renderRecipeEditor();
 }
 
@@ -566,7 +801,12 @@ function renderRecipeEditor() {
     const prodId = Number(document.getElementById('recProductSelect').value);
     const sizeId = Number(document.getElementById('recSizeSelect').value);
     const prod = managerCache.products.find(p => p.id === prodId);
-    const size = prod.listSizes.find(s => s.id === sizeId);
+    if (!prod) return;
+    const size = (prod.listSizes || []).find(s => s.id === sizeId);
+    if (!size) {
+        document.getElementById('recipeEditorBody').innerHTML = '<tr><td colspan="4" class="text-center text-muted">Món này chưa có kích cỡ nào</td></tr>';
+        return;
+    }
 
     const tbody = document.getElementById('recipeEditorBody');
     tbody.innerHTML = (size.listRecipeItems || []).map(r => buildRecipeRowHtml(r.ingredient.id, r.quantityRequired, r.wastagePercent)).join('');

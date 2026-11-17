@@ -204,7 +204,7 @@
                 <div class="col-lg-5">
                     <div class="card border-0 shadow-sm mb-3">
                         <div class="card-header bg-success text-white fw-bold">
-                            <i class="bi bi-plus-square"></i> UC21: Lập Phiếu Nhập Kho & Quy Đổi Đơn Vị
+                            <i class="bi bi-plus-square"></i> Lập Phiếu Nhập Kho & Quy Đổi Đơn Vị
                         </div>
                         <div class="card-body">
                             <div class="mb-2">
@@ -291,9 +291,38 @@
                 </div>
             </div>
 
-            <div class="card border-0 shadow-sm">
+            <!-- QUẢN LÝ THỰC ĐƠN MÓN ĂN (UC18 / SCR-11) -->
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-cup-hot text-warning"></i> Quản lý Thực đơn Món ăn</span>
+                    <button class="btn btn-sm btn-primary fw-bold" onclick="openCreateProductModal()">
+                        <i class="bi bi-plus-circle"></i> Thêm món mới
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>Mã món</th>
+                                    <th>Tên món</th>
+                                    <th>Danh mục</th>
+                                    <th>Giá gốc</th>
+                                    <th>Kích cỡ (Size)</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mgrProductTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THIẾT LẬP CÔNG THỨC PHA CHẾ (UC19) -->
+            <div class="card border-0 shadow-sm" id="recipeSection">
                 <div class="card-header bg-white fw-bold">
-                    <i class="bi bi-diagram-3"></i> UC19: Thiết lập Công thức Pha chế & Định mức theo Size
+                    <i class="bi bi-diagram-3 text-primary"></i> Thiết lập Công thức Pha chế & Định mức theo Size
                 </div>
                 <div class="card-body">
                     <div class="row g-2 align-items-end mb-3">
@@ -317,6 +346,109 @@
                         <tbody id="recipeEditorBody"></tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL THÊM MÓN MỚI (UC18) -->
+<div class="modal fade" id="createProductModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header navbar-coffee text-white">
+                <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle"></i> Thêm Món Ăn Mới vào Thực Đơn</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="createProductForm" onsubmit="event.preventDefault(); submitCreateProduct();">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Danh mục món <span class="text-danger">*</span></label>
+                            <select id="newProdCategory" class="form-select form-select-sm" onchange="autoGenProductCode()" required></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Mã món <span class="text-muted">(Tự sinh hoặc tự nhập)</span></label>
+                            <input type="text" id="newProdCode" class="form-control form-control-sm text-uppercase" placeholder="vd: CF-SUADA" oninput="onProductCodeInput(this)">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Tên món ăn / đồ uống <span class="text-danger">*</span></label>
+                            <input type="text" id="newProdName" class="form-control form-control-sm" placeholder="vd: Cà phê Muối Biển" oninput="autoGenProductCode()" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Giá bán cơ bản (VNĐ) <span class="text-danger">*</span></label>
+                            <input type="number" id="newProdPrice" class="form-control form-control-sm" placeholder="vd: 35000" min="0" step="1000" required>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Mô tả món</label>
+                            <textarea id="newProdDesc" class="form-control form-control-sm" rows="2" placeholder="Hương vị béo ngậy, đắng nhẹ, thơm nồng..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Đường dẫn ảnh (URL)</label>
+                            <input type="url" id="newProdImage" class="form-control form-control-sm" placeholder="https://images.unsplash.com/... (tùy chọn)">
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="newProdAvailable" checked>
+                                <label class="form-check-label small fw-bold text-success" for="newProdAvailable">
+                                    Mở bán ngay lập tức trên E-Menu và POS
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold text-dark d-flex justify-content-between">
+                            <span><i class="bi bi-rulers"></i> Thiết lập Kích cỡ (Size) & Giá chênh lệch (+VNĐ)</span>
+                            <span class="text-muted fw-normal small">Chọn các size áp dụng cho món</span>
+                        </label>
+                        <div class="card bg-light border-0 p-3">
+                            <div class="row g-3 align-items-center">
+                                <div class="col-md-4">
+                                    <div class="input-group input-group-sm">
+                                        <div class="input-group-text">
+                                            <input class="form-check-input mt-0 me-1" type="checkbox" id="sizeCheckS" checked>
+                                            <strong>Size S</strong>
+                                        </div>
+                                        <input type="number" class="form-control" id="sizeAdjS" value="0" placeholder="+0" min="0">
+                                        <span class="input-group-text">đ</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="input-group input-group-sm">
+                                        <div class="input-group-text">
+                                            <input class="form-check-input mt-0 me-1" type="checkbox" id="sizeCheckM" checked>
+                                            <strong>Size M</strong>
+                                        </div>
+                                        <input type="number" class="form-control" id="sizeAdjM" value="6000" placeholder="+6000" min="0">
+                                        <span class="input-group-text">đ</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="input-group input-group-sm">
+                                        <div class="input-group-text">
+                                            <input class="form-check-input mt-0 me-1" type="checkbox" id="sizeCheckL" checked>
+                                            <strong>Size L</strong>
+                                        </div>
+                                        <input type="number" class="form-control" id="sizeAdjL" value="10000" placeholder="+10000" min="0">
+                                        <span class="input-group-text">đ</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                <button type="button" class="btn btn-sm btn-primary fw-bold px-3" onclick="submitCreateProduct()">
+                    <i class="bi bi-check2-circle"></i> Xác nhận Tạo món
+                </button>
             </div>
         </div>
     </div>
