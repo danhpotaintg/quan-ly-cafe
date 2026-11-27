@@ -4,16 +4,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import vn.ptit.coffee.dto.CreateProductRequest;
-import vn.ptit.coffee.entity.Category;
-import vn.ptit.coffee.entity.Product;
-import vn.ptit.coffee.entity.ProductSize;
+import vn.ptit.coffee.dto.ProductDto;
+import vn.ptit.coffee.entity.*;
+import vn.ptit.coffee.repository.BranchInventoryRepository;
 import vn.ptit.coffee.repository.CategoryRepository;
 import vn.ptit.coffee.repository.ProductRepository;
 
 import java.math.BigDecimal;
 import java.text.Normalizer;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.regex.Pattern;
 
 @Service
@@ -21,6 +20,7 @@ import java.util.regex.Pattern;
 public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final BranchInventoryRepository inventoryRepository;
 
     @Transactional
     public Product createProduct(CreateProductRequest req) {
@@ -79,6 +79,121 @@ public class ProductService {
                 .orElseThrow(() -> new RuntimeException("Món không tồn tại!"));
         p.setIsAvailable(!p.getIsAvailable());
         return productRepository.save(p);
+    }
+
+    public boolean isProductAvailableAtBranch(Product p, Long branchId) {
+        if (!Boolean.TRUE.equals(p.getIsAvailable())) {
+            return false;
+        }
+        if (branchId == null) {
+            return true;
+        }
+
+        List<BranchInventory> invList = inventoryRepository.findByBranchId(branchId);
+        if (invList == null || invList.isEmpty()) {
+            return false;
+        }
+
+        Map<Long, Double> stockMap = new HashMap<>();
+        for (BranchInventory bi : invList) {
+            stockMap.put(bi.getIngredient().getId(), bi.getCurrentQuantity() != null ? bi.getCurrentQuantity() : 0.0);
+        }
+
+        boolean hasAnyStock = stockMap.values().stream().anyMatch(q -> q > 0);
+        if (!hasAnyStock) {
+            return false;
+        }
+
+        List<ProductSize> sizes = p.getListSizes();
+        boolean hasRecipe = false;
+        if (sizes != null) {
+            for (ProductSize ps : sizes) {
+                if (ps.getListRecipeItems() != null && !ps.getListRecipeItems().isEmpty()) {
+                    hasRecipe = true;
+                    break;
+                }
+            }
+        }
+
+        if (hasRecipe) {
+            boolean canMakeAtLeastOneSize = false;
+            for (ProductSize ps : sizes) {
+                if (ps.getListRecipeItems() == null || ps.getListRecipeItems().isEmpty()) {
+                    continue;
+                }
+                boolean sizeOk = true;
+                for (RecipeItem r : ps.getListRecipeItems()) {
+                    double factor = 1.0 + (r.getWastagePercent() != null ? r.getWastagePercent() / 100.0 : 0.0);
+                    double need = r.getQuantityRequired() * factor;
+                    double available = stockMap.getOrDefault(r.getIngredient().getId(), 0.0);
+                    if (available < need) {
+                        sizeOk = false;
+                        break;
+                    }
+                }
+                if (sizeOk) {
+                    canMakeAtLeastOneSize = true;
+                    break;
+                }
+            }
+            return canMakeAtLeastOneSize;
+        } else {
+            for (BranchInventory bi : invList) {
+                String code = bi.getIngredient().getCode();
+                if ("ING-LY500".equalsIgnoreCase(code) && (bi.getCurrentQuantity() == null || bi.getCurrentQuantity() <= 0)) {
+                    return false;
+                }
+            }
+            String catName = (p.getCategory() != null && p.getCategory().getName() != null)
+                    ? p.getCategory().getName().toLowerCase() : "";
+            if (catName.contains("cà phê") || catName.contains("ca phe") || catName.contains("coffee")) {
+                Double cafeStock = null;
+                for (BranchInventory bi : invList) {
+                    if ("ING-CAFE".equalsIgnoreCase(bi.getIngredient().getCode())) {
+                        cafeStock = bi.getCurrentQuantity();
+                        break;
+                    }
+                }
+                if (cafeStock == null || cafeStock <= 0) return false;
+            } else if (catName.contains("trà") || catName.contains("tra") || catName.contains("tea")) {
+                Double teaStock = null;
+                for (BranchInventory bi : invList) {
+                    if ("ING-TRADAO".equalsIgnoreCase(bi.getIngredient().getCode())) {
+                        teaStock = bi.getCurrentQuantity();
+                        break;
+                    }
+                }
+                if (teaStock == null || teaStock <= 0) return false;
+            }
+            return true;
+        }
+    }
+
+    public List<ProductDto> getProductsForBranch(Long branchId) {
+        List<Product> products = productRepository.findAll();
+        List<ProductDto> dtos = new ArrayList<>();
+        for (Product p : products) {
+            boolean availableAtBranch = isProductAvailableAtBranch(p, branchId);
+            ProductDto dto = new ProductDto();
+            dto.setId(p.getId());
+            dto.setCategory(p.getCategory());
+            dto.setCode(p.getCode());
+            dto.setName(p.getName());
+            dto.setBasePrice(p.getBasePrice());
+            dto.setDescription(p.getDescription());
+            dto.setImageUrl(p.getImageUrl());
+            dto.setIsAvailable(availableAtBranch);
+
+            List<ProductDto.ProductSizeDto> sizeDtos = new ArrayList<>();
+            if (p.getListSizes() != null) {
+                for (ProductSize ps : p.getListSizes()) {
+                    sizeDtos.add(new ProductDto.ProductSizeDto(ps.getId(), ps.getSizeName(), ps.getPriceAdjustment()));
+                }
+            }
+            dto.setListSizes(sizeDtos);
+            dtos.add(dto);
+        }
+        return dtos;
     }
 
     public String generateProductCode(Category category, String productName) {

@@ -1,0 +1,61 @@
+<div id="posTab" class="staff-tab d-none">
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold">Thực đơn tại quầy POS</div>
+                <div class="card-body">
+                    <div class="row g-2" id="posProductGrid"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between">
+                    <span>Hóa đơn POS hiện tại</span>
+                    <select id="posTableSelect" class="form-select form-select-sm w-auto">
+                        <option value="">Mang về (Take-away)</option>
+                    </select>
+                </div>
+                <div class="card-body" id="posCartList" style="max-height: 260px; overflow-y: auto;"></div>
+                <div class="card-footer bg-white">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="small text-muted">Giảm giá (VNĐ)</label>
+                            <input type="number" id="posDiscount" class="form-control form-control-sm" value="0" min="0" onchange="renderPosCart()">
+                        </div>
+                        <div class="col-6">
+                            <label class="small text-muted">Thanh toán</label>
+                            <select id="posPaymentMethod" class="form-select form-select-sm">
+                                <option value="CASH">Tiền mặt</option>
+                                <option value="VIETQR">Chuyển khoản QR</option>
+                                <option value="CARD">Thẻ / Ví điện tử</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold fs-5 mb-2">
+                        <span>Khách phải trả:</span>
+                        <span class="text-primary" id="posTotal">0 đ</span>
+                    </div>
+                    <button class="btn btn-primary w-100 fw-bold" onclick="submitPosOrder()">
+                        <i class="bi bi-check2-circle"></i> Xác nhận Thanh toán & Trừ kho
+                    </button>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                    <span>Đơn hàng gần đây (Hủy đơn / Hoàn kho)</span>
+                    <button class="btn btn-sm btn-outline-secondary py-0" onclick="loadPosInit()">Tải lại</button>
+                </div>
+                <div class="card-body p-0" style="max-height: 260px; overflow-y: auto;">
+                    <table class="table table-sm table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr><th>Mã đơn</th><th>Kênh</th><th>Tiền</th><th>Trạng thái</th><th></th></tr>
+                        </thead>
+                        <tbody id="posOrderHistory"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

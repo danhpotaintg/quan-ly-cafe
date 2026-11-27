@@ -1,0 +1,68 @@
+<div id="inventoryTab" class="staff-tab d-none">
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-success text-white fw-bold">
+                    <i class="bi bi-plus-square"></i> Lập Phiếu Nhập Kho & Quy Đổi Đơn Vị
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Nhà cung cấp</label>
+                        <select id="impSupplier" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small fw-bold">Nguyên liệu cần nhập</label>
+                        <select id="impIngredient" class="form-select form-select-sm" onchange="updateConversionHint()"></select>
+                        <div class="form-text text-primary" id="conversionHint"></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-4">
+                            <label class="form-label small">SL nhập (ĐV nhập)</label>
+                            <input type="number" id="impQty" class="form-control form-control-sm" value="1" min="0.1" step="0.1">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small">Đơn giá nhập</label>
+                            <input type="number" id="impPrice" class="form-control form-control-sm" value="150000" min="0">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small">Hạn sử dụng</label>
+                            <input type="date" id="impExpiry" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <button class="btn btn-success w-100 fw-bold" onclick="submitImportReceipt()">
+                        <i class="bi bi-box-arrow-in-down"></i> Xác nhận Nhập kho
+                    </button>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold">Tồn kho hiện tại của Chi nhánh</div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-striped mb-0">
+                        <thead class="table-light">
+                            <tr><th>Nguyên liệu</th><th>Tồn thực tế</th><th>Ngưỡng min</th><th>Trạng thái</th></tr>
+                        </thead>
+                        <tbody id="inventoryTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                    <span><i class="bi bi-journal-text"></i> Nhật ký Biến động Kho (tblStockTransaction)</span>
+                    <button class="btn btn-sm btn-outline-secondary py-0" onclick="loadInventoryOverview()">Làm mới</button>
+                </div>
+                <div class="card-body p-0" style="max-height: 540px; overflow-y: auto;">
+                    <table class="table table-sm table-hover mb-0 small">
+                        <thead class="table-light">
+                            <tr><th>Thời gian</th><th>Mã chứng từ</th><th>Loại</th><th>Nguyên liệu</th><th>Biến động</th><th>Tồn sau</th></tr>
+                        </thead>
+                        <tbody id="stockTxTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

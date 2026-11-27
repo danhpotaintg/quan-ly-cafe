@@ -29,6 +29,11 @@ public class ManagerController {
     private final InventoryAndRecipeService invService;
     private final ProductService productService;
 
+    @GetMapping("/branches")
+    public ResponseEntity<?> getAllBranches() {
+        return ResponseEntity.ok(branchRepository.findAll());
+    }
+
     @GetMapping("/dashboard")
     public ResponseEntity<?> getDashboard(@RequestParam(defaultValue = "1") Long branchId) {
         List<Order> orders = orderRepository.findByBranchIdOrderByCreatedAtDesc(branchId);

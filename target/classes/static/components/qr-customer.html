@@ -1,0 +1,48 @@
+<div id="qrCustomerView">
+    <div class="qr-banner p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h5 class="mb-1 fw-bold"><i class="bi bi-qr-code"></i> E-Menu Gọi Món Tại Bàn</h5>
+            <div class="small text-warning" id="qrTableInfo">Đang tải thông tin bàn...</div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <label class="small mb-0">Giả lập quét mã QR bàn:</label>
+            <select id="qrTableSelector" class="form-select form-select-sm" style="width: 230px;" onchange="loadQrMenu(this.value)"></select>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-8">
+            <div class="d-flex gap-2 mb-3 flex-wrap" id="qrCategoryTabs"></div>
+            <div class="row g-3" id="qrProductGrid"></div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-bag-check text-warning"></i> Giỏ hàng của bạn</span>
+                    <span class="badge bg-secondary" id="qrCartCount">0 món</span>
+                </div>
+                <div class="card-body" id="qrCartList" style="max-height: 360px; overflow-y: auto;">
+                    <p class="text-muted text-center my-4">Chưa có món nào trong giỏ</p>
+                </div>
+                <div class="card-footer bg-white">
+                    <div class="d-flex justify-content-between fw-bold fs-5 mb-2">
+                        <span>Tổng thanh toán:</span>
+                        <span class="text-danger" id="qrCartTotal">0 đ</span>
+                    </div>
+                    <button class="btn btn-warning w-100 fw-bold py-2" onclick="openQrPaymentModal()" id="btnQrPay" disabled>
+                        <i class="bi bi-qr-code"></i> Thanh toán VietQR & Gửi Bếp
+                    </button>
+                </div>
+            </div>
+
+            <!-- Theo dõi trạng thái đơn vừa đặt -->
+            <div class="card shadow-sm border-0 rounded-3 mt-3 d-none" id="qrOrderTrackerCard">
+                <div class="card-header bg-success text-white fw-bold d-flex justify-content-between">
+                    <span><i class="bi bi-broadcast"></i> Trạng thái đơn vừa đặt</span>
+                    <button class="btn btn-sm btn-light py-0" onclick="refreshQrOrderStatus()">Làm mới</button>
+                </div>
+                <div class="card-body" id="qrOrderTrackerBody"></div>
+            </div>
+        </div>
+    </div>
+</div>

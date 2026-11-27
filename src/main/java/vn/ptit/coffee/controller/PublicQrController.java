@@ -7,6 +7,7 @@ import vn.ptit.coffee.dto.CreateOrderRequest;
 import vn.ptit.coffee.entity.CafeTable;
 import vn.ptit.coffee.repository.*;
 import vn.ptit.coffee.service.OrderService;
+import vn.ptit.coffee.service.ProductService;
 
 import java.util.Map;
 
@@ -19,6 +20,7 @@ public class PublicQrController {
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
     private final OrderService orderService;
+    private final ProductService productService;
 
     @GetMapping("/menu")
     public ResponseEntity<?> getMenuByQr(@RequestParam(defaultValue = "QR-HD01-T08") String qrToken) {
@@ -27,7 +29,7 @@ public class PublicQrController {
         return ResponseEntity.ok(Map.of(
                 "table", table,
                 "categories", categoryRepository.findAllByOrderByDisplayOrderAsc(),
-                "products", productRepository.findAll()
+                "products", productService.getProductsForBranch(table.getBranch().getId())
         ));
     }
 

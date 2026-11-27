@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import vn.ptit.coffee.dto.CreateOrderRequest;
 import vn.ptit.coffee.repository.*;
 import vn.ptit.coffee.service.OrderService;
+import vn.ptit.coffee.service.ProductService;
 
 import java.util.Map;
 
@@ -20,12 +21,13 @@ public class PosController {
     private final CafeTableRepository tableRepository;
     private final OrderRepository orderRepository;
     private final OrderService orderService;
+    private final ProductService productService;
 
     @GetMapping("/init")
     public ResponseEntity<?> getPosData(@RequestParam(defaultValue = "1") Long branchId) {
         return ResponseEntity.ok(Map.of(
                 "categories", categoryRepository.findAllByOrderByDisplayOrderAsc(),
-                "products", productRepository.findAll(),
+                "products", productService.getProductsForBranch(branchId),
                 "tables", tableRepository.findByBranchId(branchId),
                 "orders", orderRepository.findByBranchIdOrderByCreatedAtDesc(branchId)
         ));

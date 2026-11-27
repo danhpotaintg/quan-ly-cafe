@@ -250,11 +250,11 @@ INSERT INTO tblCategory (id, name, display_order) VALUES
 (2, 'Trà Trái Cây & Trà Sữa', 2),
 (3, 'Đá Xay & Sinh Tố', 3);
 
-INSERT INTO tblProduct (id, category_id, code, name, base_price, is_available) VALUES
-(1, 1, 'CF-SUADA', 'Cà phê Sữa Đá Sài Gòn', 29000, 1),
-(2, 1, 'CF-BACXIU', 'Bạc Xỉu Cốt Dừa', 35000, 1),
-(3, 2, 'TR-DAOCAM', 'Trà Đào Cam Sả', 42000, 1),
-(4, 2, 'TR-VAI', 'Trà Vải Nhài Thanh Mát', 42000, 1);
+INSERT INTO tblProduct (id, category_id, code, name, base_price, is_available, image_url) VALUES
+(1, 1, 'CF-SUADA', 'Cà phê Sữa Đá Sài Gòn', 29000, 1, '/images/cf-suada.jpg'),
+(2, 1, 'CF-BACXIU', 'Bạc Xỉu Cốt Dừa', 35000, 1, '/images/cf-bacxiu.jpg'),
+(3, 2, 'TR-DAOCAM', 'Trà Đào Cam Sả', 42000, 1, '/images/tr-daocam.jpg'),
+(4, 2, 'TR-VAI', 'Trà Vải Nhài Thanh Mát', 42000, 1, '/images/tr-vai.jpg');
 
 INSERT INTO tblProductSize (id, product_id, size_name, price_adjustment) VALUES
 (1, 1, 'S', 0), (2, 1, 'M', 6000), (3, 1, 'L', 10000),

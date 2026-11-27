@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="100%" height="100%">
+  <defs>
+    <linearGradient id="coffeeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B5A2B"/>
+      <stop offset="100%" stop-color="#4A2E18"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDFBF9"/>
+      <stop offset="100%" stop-color="#EFE6DF"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="120" height="120" fill="url(#bgGrad)" rx="16"/>
+  <!-- Steam lines -->
+  <path d="M48 30 Q52 24 48 18" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <path d="M60 27 Q64 21 60 15" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <path d="M72 30 Q76 24 72 18" stroke="#D97706" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+  <!-- Cup body -->
+  <path d="M34 38 L42 90 Q44 98 52 98 L68 98 Q76 98 78 90 L86 38 Z" fill="url(#coffeeGrad)"/>
+  <!-- Cup sleeve / brand band -->
+  <path d="M38 56 L40 76 Q42 80 50 80 L70 80 Q78 80 80 76 L82 56 Z" fill="#D97706" opacity="0.85"/>
+  <!-- Coffee bean icon on sleeve -->
+  <ellipse cx="60" cy="68" rx="6" ry="8" fill="#FDFBF9" transform="rotate(-20 60 68)"/>
+  <path d="M60 60 Q57 68 60 76" stroke="#D97706" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+  <!-- Cup rim -->
+  <ellipse cx="60" cy="38" rx="26" ry="6" fill="#F5EEE8" stroke="#D7C4B7" stroke-width="2"/>
+  <ellipse cx="60" cy="38" rx="23" ry="4" fill="#3B2314"/>
+  <!-- Cup saucer / bottom base -->
+  <ellipse cx="60" cy="103" rx="28" ry="4" fill="#D7C4B7" opacity="0.6"/>
+</svg>

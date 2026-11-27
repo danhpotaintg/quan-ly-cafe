@@ -19,6 +19,7 @@ d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\entity\BranchInventory.java
 d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\entity\Ingredient.java
 d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\entity\Supplier.java
 d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\config\DataInitializer.java
+d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\config\WebMvcConfig.java
 d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\repository\RecipeItemRepository.java
 d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\entity\RecipeItem.java
 d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\service\InventoryAndRecipeService.java
@@ -38,6 +39,7 @@ d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\controller\BaristaController.
 d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\repository\ProductSizeRepository.java
 d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\controller\PublicQrController.java
 d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\dto\CreateOrderRequest.java
+d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\dto\ProductDto.java
 d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\repository\InvoiceRepository.java
 d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\dto\LoginResponse.java
 d:\smart-coffee-chain\src\main\java\vn\ptit\coffee\entity\OrderDetail.java

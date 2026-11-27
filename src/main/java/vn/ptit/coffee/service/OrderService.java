@@ -26,6 +26,7 @@ public class OrderService {
     private final RecipeItemRepository recipeItemRepository;
     private final BranchInventoryRepository inventoryRepository;
     private final StockTransactionRepository stockTxRepository;
+    private final ProductService productService;
 
     @Transactional
     public Order createAndPayOrder(CreateOrderRequest req, Long staffId) {
@@ -74,7 +75,10 @@ public class OrderService {
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy kích cỡ sản phẩm!"));
             Product prod = ps.getProduct();
             if (!Boolean.TRUE.equals(prod.getIsAvailable())) {
-                throw new RuntimeException("Món '" + prod.getName() + "' hiện đang tạm hết nguyên liệu!");
+                throw new RuntimeException("Món '" + prod.getName() + "' hiện đang tạm ngưng kinh doanh trên hệ thống!");
+            }
+            if (!productService.isProductAvailableAtBranch(prod, branch.getId())) {
+                throw new RuntimeException("Món '" + prod.getName() + "' hiện đang tạm hết nguyên liệu tại chi nhánh " + branch.getName() + "!");
             }
 
             BigDecimal unitPrice = prod.getBasePrice().add(ps.getPriceAdjustment());
@@ -220,27 +224,7 @@ public class OrderService {
     }
 
     public void syncProductAvailability(Long branchId) {
-        List<BranchInventory> invList = inventoryRepository.findByBranchId(branchId);
-        Map<Long, Double> stockMap = new HashMap<>();
-        for (BranchInventory bi : invList) {
-            stockMap.put(bi.getIngredient().getId(), bi.getCurrentQuantity());
-        }
-
-        List<Product> products = productRepository.findAll();
-        for (Product p : products) {
-            boolean canMake = true;
-            for (ProductSize ps : p.getListSizes()) {
-                for (RecipeItem r : ps.getListRecipeItems()) {
-                    double avail = stockMap.getOrDefault(r.getIngredient().getId(), 0.0);
-                    if (avail < r.getQuantityRequired()) {
-                        canMake = false;
-                        break;
-                    }
-                }
-                if (!canMake) break;
-            }
-            p.setIsAvailable(canMake);
-            productRepository.save(p);
-        }
+        // Trạng thái tồn kho theo chi nhánh được tính toán động thời gian thực qua productService.isProductAvailableAtBranch
+        // Không ghi đè trực tiếp lên cột isAvailable của tblProduct để tránh mất đồng bộ đa chi nhánh.
     }
 }
