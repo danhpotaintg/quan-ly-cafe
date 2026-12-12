@@ -29,11 +29,13 @@ public class ManagerController {
     private final InventoryAndRecipeService invService;
     private final ProductService productService;
 
+    // Lấy danh sách tất cả chi nhánh trong hệ thống - Đào Đức Đông
     @GetMapping("/branches")
     public ResponseEntity<?> getAllBranches() {
         return ResponseEntity.ok(branchRepository.findAll());
     }
 
+    // Lấy dữ liệu tổng quan dashboard theo chi nhánh, bao gồm doanh thu, đơn hàng, bàn và sản phẩm - Đào Đức Đông
     @GetMapping("/dashboard")
     public ResponseEntity<?> getDashboard(@RequestParam(defaultValue = "1") Long branchId) {
         List<Order> orders = orderRepository.findByBranchIdOrderByCreatedAtDesc(branchId);
@@ -56,17 +58,20 @@ public class ManagerController {
         ));
     }
 
+    // Tạo sản phẩm mới trong hệ thống - Đào Đức Đông
     @PostMapping("/products")
     public ResponseEntity<?> createProduct(@Valid @RequestBody CreateProductRequest req) {
         Product created = productService.createProduct(req);
         return ResponseEntity.ok(created);
     }
 
+    // Thay đổi trạng thái kinh doanh của sản phẩm - Đào Đức Đông
     @PatchMapping("/products/{id}/toggle-status")
     public ResponseEntity<?> toggleProductStatus(@PathVariable Long id) {
         return ResponseEntity.ok(productService.toggleAvailability(id));
     }
 
+    // Lưu công thức nguyên liệu cho một kích cỡ sản phẩm - Nguyễn Khắc Thành Đạt
     @PostMapping("/product-sizes/{sizeId}/recipes")
     public ResponseEntity<?> saveRecipes(@PathVariable Long sizeId, @RequestBody List<RecipeItemRequest> items) {
         return ResponseEntity.ok(invService.saveRecipesForSize(sizeId, items));

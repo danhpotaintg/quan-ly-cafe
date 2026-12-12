@@ -22,6 +22,7 @@ public class InventoryController {
     private final StockTransactionRepository stockTxRepository;
     private final InventoryAndRecipeService invService;
 
+    // Lấy tổng quan tồn kho, nguyên liệu, nhà cung cấp, phiếu nhập và lịch sử giao dịch theo chi nhánh - Nguyễn Khắc Thành Đạt
     @GetMapping("/overview")
     public ResponseEntity<?> getOverview(@RequestParam(defaultValue = "1") Long branchId) {
         return ResponseEntity.ok(Map.of(
@@ -33,6 +34,7 @@ public class InventoryController {
         ));
     }
 
+    // Tạo phiếu nhập kho và xác định nhân viên, chi nhánh thực hiện nhập kho - Nguyễn Khắc Thành Đạt
     @PostMapping("/import-receipts")
     public ResponseEntity<?> createImport(@RequestBody CreateImportRequest req, Authentication auth) {
         Claims claims = (Claims) auth.getCredentials();

@@ -22,6 +22,7 @@ public class ProductService {
     private final CategoryRepository categoryRepository;
     private final BranchInventoryRepository inventoryRepository;
 
+    // Tạo sản phẩm mới và khởi tạo các kích cỡ sản phẩm - Đào Đức Đông
     @Transactional
     public Product createProduct(CreateProductRequest req) {
         Category category = categoryRepository.findById(req.getCategoryId())
@@ -73,6 +74,7 @@ public class ProductService {
         return productRepository.save(product);
     }
 
+    // Thay đổi trạng thái kinh doanh của sản phẩm - Đào Đức Đông
     @Transactional
     public Product toggleAvailability(Long productId) {
         Product p = productRepository.findById(productId)
@@ -81,6 +83,7 @@ public class ProductService {
         return productRepository.save(p);
     }
 
+    // Kiểm tra khả năng kinh doanh của sản phẩm dựa trên tồn kho nguyên liệu tại chi nhánh - Nguyễn Khắc Thành Đạt
     public boolean isProductAvailableAtBranch(Product p, Long branchId) {
         if (!Boolean.TRUE.equals(p.getIsAvailable())) {
             return false;
@@ -169,6 +172,7 @@ public class ProductService {
         }
     }
 
+    // Lấy danh sách sản phẩm kèm trạng thái khả dụng tại chi nhánh - Đào Đức Đông
     public List<ProductDto> getProductsForBranch(Long branchId) {
         List<Product> products = productRepository.findAll();
         List<ProductDto> dtos = new ArrayList<>();
@@ -196,6 +200,7 @@ public class ProductService {
         return dtos;
     }
 
+    // Tự động sinh mã sản phẩm dựa trên danh mục và tên sản phẩm - Đào Đức Đông
     public String generateProductCode(Category category, String productName) {
         String prefix = "SP";
         if (category != null && category.getName() != null) {
@@ -250,6 +255,7 @@ public class ProductService {
         return finalCode;
     }
 
+    // Khởi tạo đối tượng kích cỡ sản phẩm - Đào Đức Đông
     private ProductSize createSize(Product product, String name, BigDecimal adjustment) {
         ProductSize ps = new ProductSize();
         ps.setProduct(product);
@@ -258,6 +264,7 @@ public class ProductService {
         return ps;
     }
 
+    // Loại bỏ dấu tiếng Việt khỏi chuỗi - Đào Đức Đông
     private String removeDiacritics(String str) {
         if (str == null) return "";
         String nfd = Normalizer.normalize(str, Normalizer.Form.NFD);

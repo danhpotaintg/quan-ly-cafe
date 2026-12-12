@@ -12,6 +12,7 @@ import vn.ptit.coffee.service.AuthService;
 public class AuthController {
     private final AuthService authService;
 
+    // Xử lý yêu cầu đăng nhập và trả về thông tin xác thực - Đào Đức Đông
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));

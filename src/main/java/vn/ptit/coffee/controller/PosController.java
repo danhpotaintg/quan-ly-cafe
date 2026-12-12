@@ -23,6 +23,7 @@ public class PosController {
     private final OrderService orderService;
     private final ProductService productService;
 
+    // Lấy dữ liệu khởi tạo màn hình bán hàng POS theo chi nhánh - Đào Đức Đông
     @GetMapping("/init")
     public ResponseEntity<?> getPosData(@RequestParam(defaultValue = "1") Long branchId) {
         return ResponseEntity.ok(Map.of(
@@ -33,6 +34,7 @@ public class PosController {
         ));
     }
 
+    // Tạo đơn hàng tại quầy, xác định nhân viên và chi nhánh thực hiện giao dịch - Đào Đức Đông
     @PostMapping("/orders")
     public ResponseEntity<?> createPosOrder(@RequestBody CreateOrderRequest req, Authentication auth) {
         Claims claims = (Claims) auth.getCredentials();
@@ -43,6 +45,7 @@ public class PosController {
         return ResponseEntity.ok(orderService.createAndPayOrder(req, staffId));
     }
 
+    // Hủy đơn hàng tại quầy và ghi nhận lý do hủy cùng nhân viên thực hiện - Đào Đức Đông
     @PostMapping("/orders/{id}/cancel")
     public ResponseEntity<?> cancelOrder(@PathVariable Long id, @RequestBody Map<String, String> body, Authentication auth) {
         Claims claims = (Claims) auth.getCredentials();

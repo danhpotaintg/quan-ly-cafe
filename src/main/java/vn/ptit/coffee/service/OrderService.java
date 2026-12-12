@@ -28,6 +28,7 @@ public class OrderService {
     private final StockTransactionRepository stockTxRepository;
     private final ProductService productService;
 
+    // Tạo đơn hàng và thanh toán - Đào Đức Đông
     @Transactional
     public Order createAndPayOrder(CreateOrderRequest req, Long staffId) {
         if (req.getItems() == null || req.getItems().isEmpty()) {
@@ -160,6 +161,7 @@ public class OrderService {
         return savedOrder;
     }
 
+    // Hủy đơn hàng và hoàn trả nguyên liệu vào kho - Đào Đức Đông
     @Transactional
     public Order cancelOrder(Long orderId, String reason, Long staffId) {
         Order order = orderRepository.findById(orderId)
@@ -212,6 +214,7 @@ public class OrderService {
         return order;
     }
 
+    // Cập nhật trạng thái đơn hàng của nhân viên pha chế - Đào Đức Đông
     @Transactional
     public Order updateBaristaStatus(Long orderId, String nextStatus) {
         Order order = orderRepository.findById(orderId)
@@ -223,6 +226,7 @@ public class OrderService {
         return orderRepository.save(order);
     }
 
+    // Đồng bộ trạng thái khả dụng của sản phẩm theo chi nhánh - Nguyễn Khắc Thành Đạt
     public void syncProductAvailability(Long branchId) {
         // Trạng thái tồn kho theo chi nhánh được tính toán động thời gian thực qua productService.isProductAvailableAtBranch
         // Không ghi đè trực tiếp lên cột isAvailable của tblProduct để tránh mất đồng bộ đa chi nhánh.

@@ -22,6 +22,7 @@ public class PublicQrController {
     private final OrderService orderService;
     private final ProductService productService;
 
+    // Lấy thông tin bàn, danh mục và danh sách sản phẩm khi khách hàng quét mã QR - Đào Đức Đông
     @GetMapping("/menu")
     public ResponseEntity<?> getMenuByQr(@RequestParam(defaultValue = "QR-HD01-T08") String qrToken) {
         CafeTable table = tableRepository.findByQrToken(qrToken)
@@ -33,11 +34,13 @@ public class PublicQrController {
         ));
     }
 
+    // Lấy danh sách tất cả bàn để cung cấp thông tin bàn cho giao diện công khai - Đào Đức Đông
     @GetMapping("/tables")
     public ResponseEntity<?> getPublicTables() {
         return ResponseEntity.ok(tableRepository.findAll());
     }
 
+    // Tiếp nhận đơn hàng do khách đặt qua mã QR và thiết lập phương thức thanh toán mặc định - Đào Đức Đông
     @PostMapping("/orders/qr")
     public ResponseEntity<?> placeQrOrder(@RequestBody CreateOrderRequest req) {
         req.setOrderChannel("QR_TABLE");
@@ -45,6 +48,7 @@ public class PublicQrController {
         return ResponseEntity.ok(orderService.createAndPayOrder(req, null));
     }
 
+    // Tra cứu thông tin và trạng thái đơn hàng thông qua mã đơn hàng - Đào Đức Đông
     @GetMapping("/orders/{id}")
     public ResponseEntity<?> trackOrder(@PathVariable Long id) {
         return ResponseEntity.ok(orderRepository.findById(id)

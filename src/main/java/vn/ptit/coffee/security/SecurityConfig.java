@@ -13,45 +13,57 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+//thiet lap co che bao mat cho toan he thong
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+    // Tiêm bộ lọc JWT để xác thực người dùng trong mỗi request
     private final JwtAuthenticationFilter jwtFilter;
 
+    // Khai báo bộ mã hóa mật khẩu BCrypt
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    // Cấu hình chuỗi bộ lọc bảo mật cho hệ thống
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            .csrf(csrf -> csrf.disable())
-            .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
-                // Static Frontend files & Public QR Customer APIs (Khách hàng không cần đăng nhập)
-                .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/components/**", "/images/**", "/favicon.ico").permitAll()
-                .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/public/**").permitAll()
+                // Tắt CSRF vì hệ thống sử dụng JWT và không lưu session
+                .csrf(csrf -> csrf.disable())
 
-                // Phân quyền theo từng Tác nhân (RBAC)
-                // Thu ngân (Cashier) & Quản lý (Manager)
-                .requestMatchers("/api/pos/**").hasAnyRole("CASHIER", "MANAGER")
+                // Không tạo hoặc lưu session trên server
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                // Pha chế (Barista) & Quản lý (Manager)
-                .requestMatchers("/api/barista/**").hasAnyRole("BARISTA", "MANAGER")
+                // Cấu hình quyền truy cập cho từng nhóm API
+                .authorizeHttpRequests(auth -> auth
 
-                // Thủ kho (Storekeeper) & Quản lý (Manager)
-                .requestMatchers("/api/inventory/**").hasAnyRole("STOREKEEPER", "MANAGER")
+                        // Cho phép truy cập file giao diện và API công khai mà không cần đăng nhập
+                        .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/components/**", "/images/**", "/favicon.ico").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/public/**").permitAll()
 
-                // Quản lý (Manager) - Thiết lập công thức, thực đơn, chi nhánh, báo cáo
-                .requestMatchers("/api/manager/**").hasRole("MANAGER")
+                        // Chỉ Thu ngân và Quản lý được truy cập API bán hàng
+                        .requestMatchers("/api/pos/**").hasAnyRole("CASHIER", "MANAGER")
 
-                .anyRequest().authenticated()
-            )
-            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+                        // Chỉ Nhân viên pha chế và Quản lý được truy cập API pha chế
+                        .requestMatchers("/api/barista/**").hasAnyRole("BARISTA", "MANAGER")
+
+                        // Chỉ Thủ kho và Quản lý được truy cập API kho
+                        .requestMatchers("/api/inventory/**").hasAnyRole("STOREKEEPER", "MANAGER")
+
+                        // Chỉ Quản lý được truy cập API quản lý hệ thống
+                        .requestMatchers("/api/manager/**").hasRole("MANAGER")
+
+                        // Các API còn lại yêu cầu người dùng phải đăng nhập
+                        .anyRequest().authenticated()
+                )
+
+                // Đặt bộ lọc JWT trước bộ lọc xác thực username/password của Spring Security
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
